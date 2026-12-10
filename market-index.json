@@ -45,12 +45,12 @@
       },
       "versions": [
         {
-          "version": "1.4.0",
-          "publishTimestamp": 1796886537,
+          "version": "1.4.1",
+          "publishTimestamp": 1796893787,
           "source": {
             "type": "git",
             "url": "https://github.com/ohalo/session-handoff-summary.git",
-            "commit": "8d56863a0d0d44ecf368d77b8e6ee134dca71981"
+            "commit": "93af66e7c63a6916172bfd4a596814077da701d4"
           },
           "engines": {
             "dsh": ">=0.2.0"
