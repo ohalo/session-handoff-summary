@@ -2,7 +2,7 @@
 
 DSH（DeepSeek Harness）插件：**会话闲置或关闭后自动生成交接摘要，并把最近摘要注入新会话**，让「上一个会话说过什么」带进每一个新会话。
 
-- 包名：`@local/session-handoff-summary` · 版本 1.3.6
+- 包名：`session-handoff-summary`（npm 可发布名）· 版本 1.4.0
 - 形态：宿主插件（index.js）+ Web 管理页（client.js）+ obsidian-wiki 入库助手（kb_auto_publish.py）
 
 ## 功能
@@ -32,7 +32,7 @@ DSH（DeepSeek Harness）插件：**会话闲置或关闭后自动生成交接�
 
 ```
 # 先卸后装（对已装插件直接覆盖安装会被拒）
-plugin_manager action=remove_bundle target=@local/session-handoff-summary
+plugin_manager action=remove_bundle target=session-handoff-summary
 plugin_manager action=install_bundle target=<插件目录绝对路径>
 ```
 
@@ -49,7 +49,7 @@ plugin_manager action=install_bundle target=<插件目录绝对路径>
 | `provider` / `model` | 空 | 固定摘要模型（空 = 用会话自身路由） |
 | `summariesDir` | `$DSH_HOME/session-handoff` | 摘要与索引目录 |
 | `mnemonEnabled` / `holographicStore` | true / 空 | Mnemon 镜像开关 / store.json 路径覆盖 |
-| `obsidianEnabled` / `obsidianWikiDir` / `obsidianVault` | true / fork 目录 / session-vault | obsidian 镜像三件套 |
+| `obsidianEnabled` / `obsidianWikiDir` / `obsidianVault` | true / 空 / 空 | obsidian 镜像三件套；wikiDir 或 vault 留空 = 未配置，镜像自动跳过 |
 | `obsidianKbAdd` / `obsidianAutoPublish` | true / true | 入治理队列 / 默认通过免人审 |
 | `includeSubagents` | false | 是否摘要 subagent 会话 |
 

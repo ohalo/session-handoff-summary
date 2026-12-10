@@ -6,7 +6,7 @@
  * 必须与宿主 Remote 方法形参名一致（见 index.js buildRemoteService）。
  */
 window.__ModuleLoader__.load({
-  id: '@local/session-handoff-summary',
+  id: 'session-handoff-summary',
   factory(require) {
     // ---------- 信标：各阶段上报宿主落诊断账本（宿主/浏览器日志都不可见时的远程观测） ----------
     const beacon = (stage, detail) => {
@@ -22,7 +22,7 @@ window.__ModuleLoader__.load({
     const { useState, useEffect, useCallback, useMemo } = React
     beacon('deps', `react=${!!React && typeof React.createElement === 'function'} zod=${!!z && typeof z.any === 'function'}`)
 
-    const PKG = '@local/session-handoff-summary'
+    const PKG = 'session-handoff-summary'
     const REMOTE_NS = 'sessionHandoff'
     const PANEL_ID = 'session-handoff'
     const L10N = 'session-handoff'

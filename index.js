@@ -17,7 +17,7 @@ import path from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 
 /** 插件版本：与 package.json 保持同步，激活时写入 plugin-state.json 作为心跳。 */
-const VERSION = '1.3.6'
+const VERSION = '1.4.0'
 
 /** 随包发布的 obsidian 自动入库助手（用户已授权：会话摘要默认通过，无需人审）。 */
 const KB_HELPER = (() => {
@@ -117,10 +117,10 @@ export const Config = Schema === undefined ? undefined : Schema.object({
   holographicStore: Schema.string().default(''),
   /** obsidian-wiki 镜像开关。 */
   obsidianEnabled: Schema.boolean().default(true),
-  /** obsidian-wiki fork 仓库目录（python -m obsidian_wiki 的 cwd）。 */
-  obsidianWikiDir: Schema.string().default('/vol1/@appshare/fn-deepseek-harness/知识库大集合/kb-wiki/external/obsidian-wiki'),
-  /** vault 路径（留空 = 交给 obsidian-wiki 自己的全局配置解析）。 */
-  obsidianVault: Schema.string().default('/vol1/@appshare/fn-deepseek-harness/session-vault'),
+  /** obsidian-wiki fork 仓库目录（python -m obsidian_wiki 的 cwd）。留空 = 未配置，镜像自动跳过。 */
+  obsidianWikiDir: Schema.string().default(''),
+  /** vault 路径（留空 = 未配置，镜像自动跳过）。 */
+  obsidianVault: Schema.string().default(''),
   /** vault 内存放摘要笔记的子目录。 */
   obsidianNoteDir: Schema.string().default('session-summaries'),
   /** python 可执行文件。 */
@@ -612,6 +612,11 @@ export function apply(ctx, config) {
         const noteFile = path.join(noteDir, path.basename(summaryFile))
         writeFileAtomic(noteFile, summaryText)
         if (!config.obsidianKbAdd) return done()
+        if (config.obsidianWikiDir === '') {
+          // 只配了 vault 没配治理库目录：笔记已落盘，kb 步骤跳过（防混合配置下 execFile cwd 为空）。
+          log(ctx, 'debug', 'obsidian kb step skipped: no wiki dir configured')
+          return done()
+        }
         const title = `会话摘要 ${entry.generatedAtLocal} ${entry.sessionId}`
         let args
         let cwd = config.obsidianWikiDir
@@ -902,7 +907,7 @@ export function apply(ctx, config) {
       try {
         const graph = probeCtx.clientModules.graph?.()
         const rows = Array.isArray(graph?.entries) ? graph.entries : []
-        const mine = rows.find(entry => entry?.id === '@local/session-handoff-summary')
+        const mine = rows.find(entry => entry?.id === 'session-handoff-summary')
         diag('client-table-probe', { phase, inTable: mine !== undefined, rows: rows.length, ...(mine === undefined ? {} : { rev: graph.rev }) })
       } catch (error) {
         diag('client-table-probe', { phase, inTable: false, error: String(error?.message ?? error) })
