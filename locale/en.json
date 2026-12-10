@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Session handoff summaries",
+    "description": "Summarizes each session with the model after it goes idle, saves summaries on disk keyed by session id and time, mirrors them into Mnemon memory and the obsidian-wiki governance vault (session summaries auto-publish without manual review, per the user's standing authorization; later changes via kb edit/undo), and auto-injects the latest summaries into new sessions. The sidebar Handoff page adds a summary list, session graph, diagnostics ledger and config editor.",
+    "detail": "docs/DETAIL.md"
+  }
+}

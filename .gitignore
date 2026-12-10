@@ -1,0 +1,12 @@
+# ---- 运行数据（不入库；插件运行数据在 $DSH_HOME/session-handoff/ 下）----
+plugin-state.json
+diagnostics.jsonl
+index.json
+summaries/
+
+# ---- Python 缓存 ----
+__pycache__/
+*.pyc
+
+# ---- 日志 ----
+*.log

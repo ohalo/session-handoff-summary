@@ -1,0 +1,4 @@
+- insert:
+    - id: session-handoff-summary
+      name: '@local/session-handoff-summary'
+      config: {}
