@@ -209,6 +209,28 @@ const mockCtx = {
         },
       }
     },
+    // 直接调 stream（不经 prepareCall）——index.js v1.4.1 改用此路径避开 DSH NEXT 的 callConfigEquals 校验。
+    stream: async function* (streamOptions) {
+      streamCalls.push({
+        stage: 'stream-direct',
+        provider: streamOptions.provider,
+        model: streamOptions.model,
+        purpose: streamOptions.purpose,
+        sessionId: streamOptions.sessionId,
+        maxTokens: streamOptions.maxTokens,
+        systemHead: String(streamOptions.system ?? '').slice(0, 30),
+        userHead: String(streamOptions.messages?.[0]?.content?.[0]?.text ?? '').slice(0, 40),
+        sourceKind: streamOptions.messages?.[0]?.source?.kind,
+      })
+      let dispatch = () => realChunks(streamOptions)
+      for (const handler of [...(listeners['llm/stream'] ?? [])].reverse()) {
+        const down = dispatch
+        dispatch = () => handler(streamOptions, down)
+      }
+      waterfallPasses.push(1)
+      const iterable = await dispatch()
+      for await (const chunk of iterable) yield chunk
+    },
   },
 }
 
@@ -249,7 +271,7 @@ const waitClose = (sid, budgetMs, cursor) => waitForDiag(
   diag => diag.sessionId === sid && CLOSE_TERMINALS.includes(diag.kind) ? diag : null,
   `session ${sid} 的关闭摘要终态`, budgetMs, cursor)
 
-const streamCount = () => streamCalls.filter(call => call.stage === 'stream').length
+const streamCount = () => streamCalls.filter(call => call.stage === 'stream' || call.stage === 'stream-direct').length
 
 // ==================== 主流程 ====================
 async function run() {
@@ -316,7 +338,7 @@ async function run() {
   ok(all1.some(diag => diag.kind === 'close-route-retry' && diag.sessionId === SID1 && diag.attempt === 2 && diag.from === DEAD_STR && diag.to === BACKUP_STR), `close-route-retry attempt=2 ${DEAD_STR}→${BACKUP_STR}`)
 
   ok(streamCount() === 2, `SID1 的 LLM 实际被调用 2 次（实为 ${streamCount()}）`)
-  const s1calls = streamCalls.filter(call => call.stage === 'stream')
+  const s1calls = streamCalls.filter(call => call.stage === 'stream' || call.stage === 'stream-direct')
   ok(s1calls[0]?.provider === DEAD.provider && s1calls[1]?.provider === BACKUP.provider, '第 1 次打【死路由、第 2 次重试到备份路由')
   for (const call of s1calls) {
     ok(call.purpose === PURPOSE, `每次 stream 调用都带 purpose=${PURPOSE}（防污染，实为 ${j(call.purpose)}）`)
@@ -364,7 +386,7 @@ async function run() {
   const retry2 = readDiags(cursor).find(diag => diag.kind === 'close-route-retry' && diag.sessionId === SID2)
   ok(retry2 !== undefined && retry2.attempt === 2 && retry2.from === DEAD_STR && retry2.to === BACKUP_STR, `SID2 仍出现 close-route-retry attempt=2 ${DEAD_STR}→${BACKUP_STR}（globalRoute 未被污染）`)
   ok(streamCount() === 4, `SID2 之后 LLM 调用总数 4（实为 ${streamCount()}）`)
-  const s2calls = streamCalls.filter(call => call.stage === 'stream').slice(2)
+  const s2calls = streamCalls.filter(call => call.stage === 'stream' || call.stage === 'stream-direct').slice(2)
   ok(s2calls.length === 2 && s2calls[0].provider === DEAD.provider && s2calls[1].provider === BACKUP.provider, 'SID2 同样是 死路由→备份路由 两次')
   for (const call of s2calls) {
     ok(call.purpose === PURPOSE, `SID2 每次 stream 调用都带 purpose=${PURPOSE}（实为 ${j(call.purpose)}）`)
@@ -392,7 +414,7 @@ async function run() {
   ok(retry4 !== undefined && retry4.attempt === 2 && retry4.to === BACKUP_STR, `SID4 抛错后仍换到备份路由成功 attempt=2（实为 ${j(retry4)}）`)
   ok(String(retry4?.lastError ?? '').includes('ECONNREFUSED'), `route-retry 带上前一条的失败原因（实为 ${j(retry4?.lastError)}）`)
   ok(streamCount() === 7, `SID4 之后 LLM 调用总数 7（实为 ${streamCount()}）`)
-  const s4calls = streamCalls.filter(call => call.stage === 'stream').slice(5)
+  const s4calls = streamCalls.filter(call => call.stage === 'stream' || call.stage === 'stream-direct').slice(5)
   ok(s4calls.length === 2 && s4calls[0].provider === DEAD.provider && s4calls[1].provider === BACKUP.provider, 'SID4 是 死路由抛错→备份路由 两次')
   for (const call of s4calls) ok(call.purpose === PURPOSE, `SID4 stream 调用带 purpose=${PURPOSE}`)
 

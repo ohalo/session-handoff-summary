@@ -17,7 +17,7 @@ import path from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 
 /** 插件版本：与 package.json 保持同步，激活时写入 plugin-state.json 作为心跳。 */
-const VERSION = '1.4.0'
+const VERSION = '1.4.1'
 
 /** 随包发布的 obsidian 自动入库助手（用户已授权：会话摘要默认通过，无需人审）。 */
 const KB_HELPER = (() => {
@@ -265,43 +265,60 @@ function overlayPathOf(home) {
  */
 function readHistorySession(file, zstdPath, maxInputChars) {
   return new Promise(resolve => {
+    // 先试 zstd 命令；失败（未安装等）降级用 python3 + zstandard 模块解压。
     execFile(zstdPath, ['-dc', file], { maxBuffer: 96 * 1024 * 1024, timeout: 120000, env: process.env }, (error, stdout) => {
-      if (error !== null || typeof stdout !== 'string' || stdout === '') return resolve(null)
-      const info = { id: '', origin: '', userCount: 0, firstUserText: '', transcript: '', lastSeq: -1, createdAt: 0, route: undefined }
-      const lines = []
-      for (const line of stdout.split('\n')) {
-        if (line === '') continue
-        let d
-        try { d = JSON.parse(line) } catch { continue }
-        if (d.type === 'session') {
-          if (typeof d.id === 'string') info.id = d.id
-          if (typeof d.origin === 'string') info.origin = d.origin
-          if (typeof d.createdAt === 'number') info.createdAt = d.createdAt
-          continue
-        }
-        if (typeof d.seq === 'number' && d.seq > info.lastSeq) info.lastSeq = d.seq
-        if (d.type === 'user/message' && (d.data?.source?.kind ?? d.data?.source) === 'user') {
-          const text = contentText(d.data)
-          if (text !== '') {
-            info.userCount += 1
-            if (info.firstUserText === '') info.firstUserText = text
-            lines.push(`用户: ${oneLine(text, 4000)}`)
-          }
-        } else if (d.type === 'assistant/message') {
-          const text = contentText(d.data?.message)
-          if (text !== '') lines.push(`助手: ${oneLine(text, 2000)}`)
-        } else if (d.type === 'request/header') {
-          const c = d.data?.header?.config
-          if (typeof c?.provider === 'string' && typeof c?.model === 'string') info.route = { provider: c.provider, model: c.model }
-        }
-      }
-      if (info.id === '' && lines.length === 0) return resolve(null)
-      let transcript = lines.join('\n')
-      if (transcript.length > maxInputChars) transcript = `${transcript.slice(0, maxInputChars)}\n…（对话过长已截断）`
-      info.transcript = transcript
-      resolve(info)
+      if (error === null && typeof stdout === 'string' && stdout !== '') return parseHistory(stdout, resolve, maxInputChars)
+      // 降级：python3 -c "import zstandard,sys; dctx=zstandard.ZstdDecompressor(); ..."
+      const script = [
+        'import zstandard, sys',
+        'dctx = zstandard.ZstdDecompressor()',
+        'with open(sys.argv[1], "rb") as f:',
+        '    reader = dctx.stream_reader(f)',
+        '    sys.stdout.buffer.write(reader.read())',
+      ].join('\n')
+      execFile('python3', ['-c', script, file], { maxBuffer: 96 * 1024 * 1024, timeout: 120000, env: process.env }, (error2, stdout2) => {
+        if (error2 !== null || typeof stdout2 !== 'string' || stdout2 === '') return resolve(null)
+        parseHistory(stdout2, resolve, maxInputChars)
+      })
     })
   })
+}
+
+/** 解压后的 JSONL 文本 → 会话信息（id / 转写 / 路由 / lastSeq）。 */
+function parseHistory(stdout, resolve, maxInputChars) {
+  const info = { id: '', origin: '', userCount: 0, firstUserText: '', transcript: '', lastSeq: -1, createdAt: 0, route: undefined }
+  const lines = []
+  for (const line of stdout.split('\n')) {
+    if (line === '') continue
+    let d
+    try { d = JSON.parse(line) } catch { continue }
+    if (d.type === 'session') {
+      if (typeof d.id === 'string') info.id = d.id
+      if (typeof d.origin === 'string') info.origin = d.origin
+      if (typeof d.createdAt === 'number') info.createdAt = d.createdAt
+      continue
+    }
+    if (typeof d.seq === 'number' && d.seq > info.lastSeq) info.lastSeq = d.seq
+    if (d.type === 'user/message' && (d.data?.source?.kind ?? d.data?.source) === 'user') {
+      const text = contentText(d.data)
+      if (text !== '') {
+        info.userCount += 1
+        if (info.firstUserText === '') info.firstUserText = text
+        lines.push(`用户: ${oneLine(text, 4000)}`)
+      }
+    } else if (d.type === 'assistant/message') {
+      const text = contentText(d.data?.message)
+      if (text !== '') lines.push(`助手: ${oneLine(text, 2000)}`)
+    } else if (d.type === 'request/header') {
+      const c = d.data?.header?.config
+      if (typeof c?.provider === 'string' && typeof c?.model === 'string') info.route = { provider: c.provider, model: c.model }
+    }
+  }
+  if (info.id === '' && lines.length === 0) return resolve(null)
+  let transcript = lines.join('\n')
+  if (transcript.length > maxInputChars) transcript = `${transcript.slice(0, maxInputChars)}\n…（对话过长已截断）`
+  info.transcript = transcript
+  resolve(info)
 }
 
 export function apply(ctx, config) {
@@ -512,11 +529,12 @@ export function apply(ctx, config) {
 
   /** 调 LLM 生成摘要正文。 */
   const generate = async (session, transcript, route, signal) => {
-    const call = await ctx.llm.prepareCall({ provider: route.provider, model: route.model, maxTokens: config.maxOutputTokens }, signal)
     const assembler = new BlockAssembler()
     summarizing.add(session.id)
     try {
-      for await (const chunk of call.stream({
+      // 直接调 ctx.llm.stream()，不走 prepareCall——prepareCall 会经过 resolveCallWithInfo
+      // 给 maxTokens 补默认值，导致 callConfigEquals 校验失败（DSH NEXT 2.x 实测）。
+      for await (const chunk of ctx.llm.stream({
         provider: route.provider,
         model: route.model,
         maxTokens: config.maxOutputTokens,
