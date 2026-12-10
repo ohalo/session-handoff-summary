@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "title": "ohalo DSH 插件市场",
+  "description": "个人插件市场索引：收录 session-handoff-summary（会话交接摘要）等自制 DSH 插件。",
+  "metadata": {
+    "categories": {
+      "session": {
+        "title": {
+          "en": "Session",
+          "zh": "会话"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "session-handoff-summary",
+      "title": {
+        "en": "Session Handoff Summary",
+        "zh": "会话交接摘要"
+      },
+      "description": {
+        "en": "Auto-summarize sessions on idle or close, and inject the latest summaries into new sessions.",
+        "zh": "会话闲置或关闭后自动生成交接摘要，并把最近摘要注入新会话。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2hzLXBhZ2UiIHgxPSI4IiB5MT0iNiIgeDI9IjI4IiB5Mj0iMzAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWVmNGZkIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2RiZTdmOCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2hzLWxpbmsiIHgxPSIxNCIgeTE9IjE2IiB4Mj0iMjIiIHkyPSIyMiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0ZDdjZmUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2E2M2Q4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBkPSJNNyA4LjVjMC0xLjQgMS4xLTIuNSAyLjUtMi41aDkuMmMuNiAwIDEuMi4yIDEuNi43bDQuNSA0LjhjLjQuNC42IDEgLjYgMS42VjI3YzAgMS40LTEuMSAyLjUtMi41IDIuNUg5LjVDOC4xIDI5LjUgNyAyOC40IDcgMjdWOC41WiIgZmlsbD0idXJsKCNzaHMtcGFnZSkiIHN0cm9rZT0iIzdmOTdiOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz4KICA8cGF0aCBkPSJNMTguNiA2LjJsNC43IDQuOWgtMy42Yy0uOCAwLTEuMS0uNC0xLjEtMS4yVjYuMloiIGZpbGw9IiNjM2Q0ZWUiIHN0cm9rZT0iIzdmOTdiOCIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTEuNCAxMi41aDYuMiIgc3Ryb2tlPSIjOTNhOGM2IiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTExLjQgMTYuNGg0LjEiIHN0cm9rZT0iIzkzYThjNiIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS40IDI0LjJoNi4yIiBzdHJva2U9IiM5M2E4YzYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMTQuNiAyMC4zaDQuNmEzLjQgMy40IDAgMCAxIDAgMCIgc3Ryb2tlPSJub25lIi8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI3Nocy1saW5rKSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTUuNCAyMC4zYzEuNiAwIDIuNi0xLjEgNC0xLjEgMS43IDAgMi45IDEuMiAyLjkgMi44cy0xLjMgMi44LTMgMi44Yy0xLjMgMC0yLjItLjktMy40LTEiLz4KICAgIDxwYXRoIGQ9Ik0yMy40IDE3LjdjLjUuNC45IDEgMS4yIDEuNyIvPgogIDwvZz4KICA8Y2lyY2xlIGN4PSIyNy40IiBjeT0iMTkuNCIgcj0iMS41IiBmaWxsPSIjNGQ3Y2ZlIi8+Cjwvc3ZnPgo=",
+      "author": "ohalo",
+      "homepage": "https://github.com/ohalo/session-handoff-summary",
+      "repository": {
+        "url": "https://github.com/ohalo/session-handoff-summary"
+      },
+      "metadata": {
+        "category": "session",
+        "keywords": [
+          "dsh",
+          "plugin",
+          "session",
+          "handoff",
+          "summary"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.4.0",
+          "publishTimestamp": 1796886537,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/ohalo/session-handoff-summary.git",
+            "commit": "8d56863a0d0d44ecf368d77b8e6ee134dca71981"
+          },
+          "engines": {
+            "dsh": ">=0.2.0"
+          }
+        }
+      ]
+    }
+  ]
+}

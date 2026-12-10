@@ -75,7 +75,20 @@ docs/DETAIL.md         详细说明文档
 locale/                zh / en 文案
 icon.svg               插件图标
 test-*.mjs             回归测试
+market-index.json      DSH 市场索引（format 1，Git commit 固定版本源）
 ```
+
+## 发布到 DSH 市场（发现页）
+
+仓库根目录自带 `market-index.json`（format 1，已过官方 `dsh-plugin-market-index` 校验器）。在 DSH「发现」页添加以下索引 URL 即可搜到本插件并一键安装：
+
+```
+https://raw.githubusercontent.com/ohalo/session-handoff-summary/main/market-index.json
+```
+
+- 版本来源为 **Git commit 固定**：当前 1.4.0 固定到提交 `8d56863`，安装 spec 为 `git+https://github.com/ohalo/session-handoff-summary.git#<commit>`。
+- 发新版本：代码提交并推送后，在索引的 `versions` 数组头部加一条（version、publishTimestamp=Unix 秒、source.commit=新 SHA），推送索引即可；客户端缓存 TTL 默认 10 分钟。
+- 兼容声明 `engines.dsh: ">=0.2.0"`（实测 0.2.2-rc.5 判定兼容）。
 
 ## 许可
 
